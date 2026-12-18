@@ -80,8 +80,12 @@ def write_entry(data):
     folder = os.path.dirname(out)
     if folder:
         os.makedirs(folder, exist_ok=True)
-    with open(out, "wb") as handle:
+    # Write atomically: a crash mid-write must never leave a truncated
+    # entry behind for the scorer to pick up.
+    tmp = out + ".tmp"
+    with open(tmp, "wb") as handle:
         handle.write(data)
+    os.replace(tmp, out)
     return out
 
 
